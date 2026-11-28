@@ -735,27 +735,27 @@
    "source": "espn",
    "date_utc": "2026-11-28T21:30Z",
    "time_valid": true,
-   "state": "pre",
-   "status": "STATUS_SCHEDULED",
-   "status_detail": "11/28 - 4:30 PM EST",
+   "state": "in",
+   "status": "STATUS_FIRST_HALF",
+   "status_detail": "6'",
    "home": {
     "id": "2812",
     "name": "Mexico",
-    "score": null
+    "score": "0"
    },
    "away": {
     "id": "2891",
     "name": "Haiti",
-    "score": null
+    "score": "0"
    },
    "competition": "Concacaf W Championship",
    "round": "Quarterfinals",
    "venue": "Texas Health Mansfield Stadium",
    "venue_city": "Mansfield, USA",
    "broadcast": "Paramount+",
-   "seq": 3,
-   "fingerprint": "e2026d006001d939",
-   "last_modified_utc": "2026-10-02T23:05:26Z"
+   "seq": 4,
+   "fingerprint": "0fe94d30be817127",
+   "last_modified_utc": "2026-11-28T22:52:29Z"
   }
  ]
 }
