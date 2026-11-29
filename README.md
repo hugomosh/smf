@@ -54,7 +54,7 @@ fetch.py  →  docs/fixtures.json  →  ics.py  →  docs/smf.ics
   never duplicates.
 - `ics.py` renders `fixtures.json` to `docs/smf.ics`. No network. A future
   Google Calendar API writer can consume the same `fixtures.json`.
-- `.github/workflows/update.yml` runs hourly (plus manual
+- `.github/workflows/update.yml` asks for a run every 15 min (plus manual
   `workflow_dispatch`, e.g. from the GitHub mobile app) and commits `docs/`
   only when content actually changed.
 
@@ -62,6 +62,41 @@ Matches with a confirmed kickoff are timed events in UTC; matches where
 Concacaf has only announced the date are all-day events that flip to timed
 (same UID) once the time confirms. Finished/live matches carry the score in
 the title: `🇲🇽 México 2-0 Costa Rica (FT)`.
+
+### Update cadence (what actually happens)
+
+GitHub throttles scheduled workflows on free public repos. Measured over the
+first four months: 937 runs in 127 days — about one run every 3.25 h, with
+individual gaps of 5–11 h — against an hourly request. The cron therefore
+asks for every 15 min, which is the only lever available, and two mechanisms
+cover the cases where cadence actually matters:
+
+- **Live watch loop.** When `fetch.py` sees a match in play (or kicking off
+  within 15 min) it writes `true` to `$SMF_LIVE_FLAG`; the workflow then
+  keeps that run alive, re-polling every 3 min for up to 30 min instead of
+  waiting for the next trigger. Runs with nothing in flight skip the loop
+  entirely.
+- **Per-match backfill**, below.
+
+### Tournament matches and the backfill
+
+The results feed (`/teams/2812/schedule`) only ever returns friendlies, and
+caps at 25 events. Tournament matches — Concacaf W Championship, qualifiers —
+appear *only* in the `fixture=true` upcoming feed, and drop out of it the
+moment they finish. They never arrive in the results feed at all.
+
+This bit us on 2026-11-28: the QF against Haiti was last polled at minute 6
+and froze at `🇲🇽 México 0-0 Haiti (6')` for every subscriber, while the real
+result was 4-2.
+
+Fix: after merging the feeds, any match whose kickoff has passed without a
+final state is re-read individually from
+`soccer/all/summary?event={id}`, which still serves those events by id. Only
+volatile fields (state, status, scores) are taken — names and venue stay as
+the schedule feed reported them, so a differently-worded summary can't churn
+the ICS. Budget is capped at `MAX_SUMMARY_CALLS` (10) per run, spaced by
+`POLITE_DELAY`; overflow defers to the next run. A normal run with nothing
+pending makes exactly 2 requests.
 
 ### Senior-team filter
 

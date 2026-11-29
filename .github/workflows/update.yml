@@ -1,8 +1,14 @@
 name: update-calendar
 on:
   schedule:
-    - cron: "23 * * * *"   # hourly; off-minute to dodge the :00 GitHub rush
+    # Requested every 15 min, but GitHub throttles scheduled workflows on free
+    # public repos — measured delivery is roughly one run every 3-8 h. Asking
+    # more often than we need is the only lever on that; the live watch loop
+    # below covers the case where cadence actually matters.
+    - cron: "*/15 * * * *"
   workflow_dispatch:
+  push:  # TEMP: verify on branch before merge
+    branches: [claude/mexico-womens-ics-feed-upbuqo]
 
 permissions:
   contents: write
@@ -11,25 +17,36 @@ concurrency:
   group: update-calendar
   cancel-in-progress: false
 
+env:
+  SMF_LIVE_FLAG: ${{ github.workspace }}/.live-flag
+
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
       - name: Fetch fixtures and render ICS
         run: |
           python3 fetch.py
           python3 ics.py
+
       - name: Commit if changed
+        run: ./scripts/commit-if-changed.sh
+
+      - name: Follow the match while it is live
         run: |
-          if git diff --quiet -- docs/; then
-            echo "no changes"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/
-          git commit -m "Update fixtures $(date -u +%F)"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
-          git push
+          # fetch.py writes "true" to $SMF_LIVE_FLAG when a match is in play or
+          # about to kick off. Rather than wait for the next (throttled)
+          # trigger, this run stays alive and re-polls every 3 minutes until the
+          # match reaches a final state or the window closes. Costs nothing on
+          # the ~99% of runs with no match in flight: the loop never entered.
+          end=$(( SECONDS + 1800 ))
+          while [ "$(cat "$SMF_LIVE_FLAG" 2>/dev/null)" = "true" ] && [ "$SECONDS" -lt "$end" ]; do
+            sleep 180
+            python3 fetch.py
+            python3 ics.py
+            ./scripts/commit-if-changed.sh || echo "commit failed; retrying next poll"
+          done
+          echo "watch loop finished (live=$(cat "$SMF_LIVE_FLAG" 2>/dev/null))"
