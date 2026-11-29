@@ -102,6 +102,34 @@
     font-size: .8rem; padding: .5rem .9rem; font-family: inherit;
   }
   button.copy:active { opacity: .85; }
+  .btn-alt {
+    display: flex; align-items: center; justify-content: center; gap: .45rem;
+    width: 100%; margin-bottom: .55rem; padding: .62rem .9rem;
+    border: 1px solid var(--verde); border-radius: 10px;
+    color: var(--verde); background: transparent;
+    font-weight: 700; font-size: .88rem; text-decoration: none;
+  }
+  .btn-alt:active { background: color-mix(in srgb, var(--verde) 10%, transparent); }
+
+  /* collapsible blocks */
+  details.disc {
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--surface); margin-bottom: .7rem;
+  }
+  details.disc > summary {
+    cursor: pointer; list-style: none; padding: .75rem .9rem;
+    font-family: var(--font-display); font-weight: 700; font-size: .95rem;
+    display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+  }
+  details.disc > summary::-webkit-details-marker { display: none; }
+  details.disc > summary::after {
+    content: "+"; font-size: 1.15rem; font-weight: 700; color: var(--muted); line-height: 1;
+  }
+  details.disc[open] > summary::after { content: "–"; }
+  details.disc[open] > summary { border-bottom: 1px solid var(--line); }
+  details.disc > summary:focus-visible { outline: 2px solid var(--verde); outline-offset: -2px; }
+  .disc-body { padding: 0 .9rem 1rem; }
+  .disc-body h3:first-of-type { margin-top: 1rem; }
 
   /* badges */
   .badge {
@@ -265,10 +293,24 @@
   <code id="feed">https://hugomosh.github.io/smf/smf.ics</code>
   <button class="copy" id="copy" type="button" data-copy-es="Copiar" data-copy-en="Copy">Copiar</button>
 </div>
-<p class="note" lang="es">Copia esa liga y sigue los pasos de tu app 👇</p>
-<p class="note" lang="en">Copy that URL, then follow the steps for your app 👇</p>
+<a class="btn-alt" href="smf.ics" download>
+  <span aria-hidden="true">⬇</span>
+  <span lang="es">Descargar el archivo .ics</span>
+  <span lang="en">Download the .ics file</span>
+</a>
+<p class="note" lang="es">
+  Suscribirte con la liga es lo que mantiene el calendario al día. El archivo
+  descargado importa los partidos una sola vez: no se actualiza ni trae marcadores.
+</p>
+<p class="note" lang="en">
+  Subscribing with the URL is what keeps the calendar current. The downloaded file
+  imports the matches once: it never updates and won't bring in scores.
+</p>
 
 <section lang="es">
+  <details class="disc" data-key="howto" open>
+  <summary>Cómo suscribirte, paso a paso</summary>
+  <div class="disc-body">
   <h3>Apple Calendar — iPhone / iPad</h3>
   <ol>
     <li>Abre <strong>Ajustes</strong> → <strong>Apps</strong> → <strong>Calendario</strong>
@@ -313,7 +355,12 @@
     <li>Pega la liga, ponle nombre y guarda.</li>
   </ol>
 
-  <h2>Preguntas rápidas</h2>
+  </div>
+  </details>
+
+  <details class="disc" data-key="faq" open>
+  <summary>Preguntas rápidas</summary>
+  <div class="disc-body">
   <p>
     <strong>¿Qué partidos incluye?</strong> Solo los de la selección mayor femenil:
     amistosos, eliminatorias y torneos de Concacaf. No incluye Sub-17, Sub-20, Sub-23
@@ -334,9 +381,14 @@
     <strong>¿Tengo que hacer algo para actualizarlo?</strong> No. Se actualiza solo
     varias veces al día, y más seguido mientras hay partido.
   </p>
+  </div>
+  </details>
 </section>
 
 <section lang="en">
+  <details class="disc" data-key="howto" open>
+  <summary>How to subscribe, step by step</summary>
+  <div class="disc-body">
   <h3>Apple Calendar — iPhone / iPad</h3>
   <ol>
     <li>Open <strong>Settings</strong> → <strong>Apps</strong> → <strong>Calendar</strong>
@@ -381,7 +433,12 @@
     <li>Paste the URL, name it, and save.</li>
   </ol>
 
-  <h2>Quick questions</h2>
+  </div>
+  </details>
+
+  <details class="disc" data-key="faq" open>
+  <summary>Quick questions</summary>
+  <div class="disc-body">
   <p>
     <strong>Which matches are included?</strong> Senior women's national team only:
     friendlies, qualifiers and Concacaf tournaments. No U-17, U-20, U-23 or men's team.
@@ -400,6 +457,8 @@
     <strong>Do I need to do anything to keep it updated?</strong> No. It refreshes
     several times a day on its own, and more often while a match is being played.
   </p>
+  </div>
+  </details>
 </section>
 
 <h2 lang="es">Resultados</h2>
@@ -409,16 +468,14 @@
 
 <footer class="pagefoot">
   <span lang="es">
-    <a href="smf.ics">Descargar .ics</a> ·
     <a href="fixtures.json">fixtures.json</a> ·
     <a href="https://github.com/hugomosh/smf">Código en GitHub</a><br>
     Datos: ESPN · Hecho por <a href="https://github.com/hugomosh">@hugomosh</a> ·
     Proyecto no oficial, sin relación con la FMF.
   </span>
   <span lang="en">
-    <a href="smf.ics">Download .ics</a> ·
     <a href="fixtures.json">fixtures.json</a> ·
-    <a href="https://github.com/hugomosh">Source on GitHub</a><br>
+    <a href="https://github.com/hugomosh/smf">Source on GitHub</a><br>
     Data: ESPN · Built by <a href="https://github.com/hugomosh">@hugomosh</a> ·
     Unofficial project, not affiliated with the FMF.
   </span>
@@ -688,6 +745,30 @@
   var saved = null;
   try { saved = localStorage.getItem("smf-lang"); } catch (e) {}
   setLang(saved || ((navigator.language || "es").slice(0, 2) === "en" ? "en" : "es"), false);
+
+  // The explainer blocks are open in the markup, so a first-time visitor (and
+  // anyone without JS or localStorage) gets the instructions without hunting for
+  // them. Once they've been here, they're after the next match, not the setup
+  // steps, so the blocks start collapsed. An explicit toggle outranks both.
+  (function setupDisclosures() {
+    var visited = null;
+    try { visited = localStorage.getItem("smf-visited"); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll("details.disc"), function (d) {
+      var key = "smf-disc-" + d.dataset.key;
+      var pref = null;
+      try { pref = localStorage.getItem(key); } catch (e) {}
+      if (pref === "open" || pref === "closed") d.open = pref === "open";
+      else if (visited) d.open = false;
+      d.addEventListener("toggle", function () {
+        // Both language copies of a block share one preference.
+        try { localStorage.setItem(key, d.open ? "open" : "closed"); } catch (e) {}
+        Array.prototype.forEach.call(
+          document.querySelectorAll('details.disc[data-key="' + d.dataset.key + '"]'),
+          function (other) { if (other !== d) other.open = d.open; });
+      });
+    });
+    try { localStorage.setItem("smf-visited", "1"); } catch (e) {}
+  })();
 
   document.getElementById("btn-es").addEventListener("click", function () { setLang("es", true); });
   document.getElementById("btn-en").addEventListener("click", function () { setLang("en", true); });
