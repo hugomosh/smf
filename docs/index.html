@@ -118,6 +118,28 @@
     text-decoration: none;
   }
   .btn-sub:active { opacity: .85; }
+  /* Tapping webcal:// hands off to the Calendar app, which takes a moment and
+     gives the page no callback. The button says it is working instead of
+     looking dead; a timeout and the return-to-page events both clear it. */
+  .btn-sub .busy { display: none; }
+  .btn-sub .spin { display: none; }
+  .btn-sub.is-pending .idle { display: none; }
+  .btn-sub.is-pending .busy { display: block; }
+  .btn-sub.is-pending .ico { display: none; }
+  .btn-sub.is-pending .spin { display: inline-block; }
+  .spin, .state.loading::before {
+    width: .9em; height: .9em; border: 2px solid currentColor;
+    border-right-color: transparent; border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  .state.loading::before {
+    content: ""; display: inline-block; margin-right: .55em; vertical-align: -.08em;
+    opacity: .7;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .spin, .state.loading::before { animation: none; border-right-color: currentColor; opacity: .35; }
+  }
   /* .btn-sub/.btn-alt set display, which would otherwise beat the UA [hidden] rule */
   [hidden] { display: none !important; }
 
@@ -293,16 +315,23 @@
 <h2 lang="es">Próximos partidos</h2>
 <h2 lang="en">Upcoming matches</h2>
 <div class="fixtures" id="fixtures">
-  <p class="state" lang="es">Cargando partidos…</p>
-  <p class="state" lang="en">Loading matches…</p>
+  <p class="state loading" lang="es">Cargando partidos…</p>
+  <p class="state loading" lang="en">Loading matches…</p>
 </div>
 
 <h2 lang="es">Suscríbete</h2>
 <h2 lang="en">Subscribe</h2>
 <a class="btn-sub" id="webcal" href="webcal://hugomosh.github.io/smf/smf.ics" hidden>
-  <span aria-hidden="true">📅</span>
-  <span lang="es">Suscribirme en Calendario</span>
-  <span lang="en">Subscribe in Calendar</span>
+  <span class="spin" aria-hidden="true"></span>
+  <span class="ico" aria-hidden="true">📅</span>
+  <span class="idle">
+    <span lang="es">Suscribirme en Calendario</span>
+    <span lang="en">Subscribe in Calendar</span>
+  </span>
+  <span class="busy">
+    <span lang="es">Abriendo Calendario…</span>
+    <span lang="en">Opening Calendar…</span>
+  </span>
 </a>
 <p class="note" id="webcal-note" hidden>
   <span lang="es">Un toque: abre la app Calendario y te pregunta si quieres suscribirte.
@@ -682,7 +711,7 @@
       return;
     }
     if (!matches.length) {
-      fx.innerHTML = '<p class="state">' + esc(t().loading) + "</p>";
+      fx.innerHTML = '<p class="state loading">' + esc(t().loading) + "</p>";
       return;
     }
 
@@ -741,6 +770,26 @@
     btn.hidden = false;
     document.getElementById("webcal-note").hidden = false;
     btn.addEventListener("click", function () {
+      btn.classList.add("is-pending");
+      btn.setAttribute("aria-busy", "true");
+      function settle() {
+        btn.classList.remove("is-pending");
+        btn.removeAttribute("aria-busy");
+      }
+      // Three ways out, because the page is never told what the OS decided:
+      // it switched to Calendar (the page hides, then shows again on return),
+      // or nothing happened at all (the timeout).
+      var timer = setTimeout(settle, 5000);
+      function finish() {
+        clearTimeout(timer);
+        settle();
+        window.removeEventListener("pageshow", finish);
+        document.removeEventListener("visibilitychange", onVis);
+      }
+      function onVis() { if (!document.hidden) finish(); }
+      window.addEventListener("pageshow", finish);
+      document.addEventListener("visibilitychange", onVis);
+
       // No way to tell whether the handler fired, so just surface the fallback.
       var howto = document.querySelector('details.disc[data-key="howto"]');
       if (howto && !howto.open) setTimeout(function () { howto.open = true; }, 1200);
