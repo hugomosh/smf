@@ -4,7 +4,10 @@
 Rules:
   - UID is stable per match: espn-{eventId}@smf.hugomosh.dev
   - time_valid=False (kickoff TBD) -> all-day event; flips to timed later, same UID
-  - SUMMARY carries the score once live/finished, Mexico's goals always first
+  - SUMMARY carries the score once live/finished, Mexico's goals always first,
+    with both teams' flags from docs/teams.json. Mexico leads the title even on
+    away matches: the event is read as a sentence about Mexico, not as a
+    scoreboard row (the website shows true home-away order instead).
   - DTSTAMP/LAST-MODIFIED/SEQUENCE come from fixtures.json so output only
     changes when match data changed (keeps CI commits meaningful)
 
@@ -17,6 +20,7 @@ from pathlib import Path
 
 DOCS = Path(__file__).parent / "docs"
 FIXTURES_PATH = DOCS / "fixtures.json"
+TEAMS_PATH = DOCS / "teams.json"
 ICS_PATH = DOCS / "smf.ics"
 
 UID_DOMAIN = "smf.hugomosh.dev"
@@ -52,14 +56,41 @@ def fold(line):
     return "\r\n".join(out)
 
 
+def load_teams():
+    """Flag per team name. Missing file or team just means no flag, never a crash."""
+    try:
+        return json.loads(TEAMS_PATH.read_text())["teams"]
+    except Exception as e:  # noqa: BLE001
+        print(f"could not read {TEAMS_PATH} ({e}); titles will have no flags",
+              file=sys.stderr)
+        return {}
+
+
+TEAMS = load_teams()
+
+
+def labelled(side, display=None):
+    """'🇧🇷 Brazil', or just 'Brazil' for a team that isn't in teams.json.
+
+    The flag is always looked up under the feed's own name; `display` only
+    changes what is printed, so "México" still resolves via "Mexico".
+    """
+    flag = (TEAMS.get(side["name"]) or {}).get("flag")
+    name = display or side["name"]
+    return f"{flag} {name}" if flag else name
+
+
 def summary_for(match):
     mex, opp = ((match["home"], match["away"])
                 if match["home"]["id"] == MEXICO_ID
                 else (match["away"], match["home"]))
+    # "México" rather than the feed's "Mexico": this calendar is published in
+    # Spanish, and it is the one name every subscriber reads on every event.
+    mex_label = labelled(mex, "México")
     if match["state"] in ("in", "post") and mex["score"] is not None and opp["score"] is not None:
         tag = match.get("status_detail") or ("FT" if match["state"] == "post" else "En vivo")
-        return f"🇲🇽 México {mex['score']}-{opp['score']} {opp['name']} ({tag})"
-    return f"🇲🇽 México vs {opp['name']}"
+        return f"{mex_label} {mex['score']}-{opp['score']} {labelled(opp)} ({tag})"
+    return f"{mex_label} vs {labelled(opp)}"
 
 
 def event_lines(match):
