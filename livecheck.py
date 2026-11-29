@@ -104,14 +104,12 @@ try:
     body_text = re.sub(r"<[^>]+>", " ", fx.group(0) if fx else "")
     body_text = re.sub(r"\s+", " ", body_text).strip()
     print(f"  upcoming section: {body_text[:220]}")
-    for need in ("Canadá", "VISITA", "Casa", "Semifinal", "Paramount"):
-        pass
     checks = {
         "opponent rendered": "Canad" in body_text,
-        "home/away chip": "isita" in body_text or "asa" in body_text,
+        "home/away chip": bool(re.search(r"\b(Visita|Casa|Away|Home)\b", body_text, re.I)),
         "competition": "oncacaf" in body_text.lower() or "ampeonato" in body_text,
-        "countdown numbers": bool(re.search(r"\d+\s+(DÍAS|días|HORAS|horas)", body_text, re.I)),
-        "not stuck loading": "Cargando" not in body_text,
+        "countdown numbers": bool(re.search(r"\d+\s+(d[íi]as|horas|days|hours|min)", body_text, re.I)),
+        "not stuck loading": "Cargando" not in body_text and "Loading" not in body_text,
         "no NaN": "NaN" not in dom,
     }
     for k, v in checks.items():
