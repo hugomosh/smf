@@ -8,74 +8,217 @@
 <meta property="og:title" content="🇲🇽 Calendario de la Selección Mexicana Femenil">
 <meta property="og:description" content="Suscríbete y todos los partidos aparecen solos en tu calendario, con marcador final.">
 <meta property="og:type" content="website">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;600;700&display=swap">
 <style>
   :root {
-    --bg: #ffffff; --fg: #14171a; --muted: #5b6570;
-    --line: #e3e6e9; --accent: #006341; --card: #f7f8f9;
+    --bg: #fbfbf9;
+    --surface: #ffffff;
+    --surface-2: #f2f4f1;
+    --fg: #16201b;
+    --muted: #68776e;
+    --line: #dfe4df;
+    --verde: #046a46;
+    --rojo: #be1930;
+    --live: #c2410c;
+    --font-display: "Archivo", system-ui, -apple-system, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f1115; --fg: #e8eaed; --muted: #9aa3ad;
-      --line: #262b33; --accent: #3ecf8e; --card: #171a20;
+    :root:not([data-theme="light"]) {
+      --bg: #0e1311; --surface: #161d1a; --surface-2: #1e2622;
+      --fg: #e9eeea; --muted: #94a69c; --line: #28332e;
+      --verde: #46c08c; --rojo: #f2637a; --live: #fb923c;
+      color-scheme: dark;
     }
   }
-  :root[data-theme="light"] {
-    --bg: #ffffff; --fg: #14171a; --muted: #5b6570;
-    --line: #e3e6e9; --accent: #006341; --card: #f7f8f9;
-  }
   :root[data-theme="dark"] {
-    --bg: #0f1115; --fg: #e8eaed; --muted: #9aa3ad;
-    --line: #262b33; --accent: #3ecf8e; --card: #171a20;
+    --bg: #0e1311; --surface: #161d1a; --surface-2: #1e2622;
+    --fg: #e9eeea; --muted: #94a69c; --line: #28332e;
+    --verde: #46c08c; --rojo: #f2637a; --live: #fb923c;
+    color-scheme: dark;
   }
+
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 2rem 1.15rem 4rem;
-    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg); color: var(--fg);
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    line-height: 1.6;
   }
-  main { max-width: 36rem; margin: 0 auto; }
-  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .4rem; letter-spacing: -.02em; }
-  h2 { font-size: 1.15rem; margin: 2.25rem 0 .75rem; letter-spacing: -.01em; }
-  h3 { font-size: .95rem; margin: 1.5rem 0 .4rem; }
+  main {
+    max-width: 38rem;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 2rem 4rem;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 5.5vw, 2rem);
+    font-weight: 800; letter-spacing: -.025em;
+    margin: 0 0 .5rem; text-wrap: balance;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-size: 1.1rem; font-weight: 700; letter-spacing: -.01em;
+    margin: 2.5rem 0 .9rem;
+  }
+  h3 { font-size: .95rem; margin: 1.4rem 0 .4rem; }
   p { margin: 0 0 1rem; }
-  .lede { color: var(--muted); font-size: 1.05rem; margin-bottom: 1.5rem; }
   ol { padding-left: 1.25rem; margin: 0 0 .75rem; }
-  li { margin-bottom: .35rem; }
+  li { margin-bottom: .3rem; }
+  a { color: var(--verde); }
+  .lede { color: var(--muted); font-size: 1.02rem; margin-bottom: 1.5rem; }
+  .note { color: var(--muted); font-size: .87rem; }
+  .tnum { font-variant-numeric: tabular-nums; }
 
   /* language toggle */
-  .langbar { display: flex; justify-content: flex-end; margin-bottom: 1.25rem; }
+  .langbar { display: flex; justify-content: flex-end; margin-bottom: .75rem; }
   .langbar div {
     display: inline-flex; border: 1px solid var(--line);
     border-radius: 999px; overflow: hidden;
   }
   .langbar button {
     border: 0; background: transparent; color: var(--muted); cursor: pointer;
-    font: inherit; font-size: .8rem; font-weight: 600; letter-spacing: .03em;
-    padding: .35rem .85rem;
+    font: inherit; font-size: .78rem; font-weight: 700; letter-spacing: .04em;
+    padding: .32rem .8rem;
   }
-  .langbar button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .langbar button[aria-pressed="true"] { background: var(--verde); color: #fff; }
 
+  /* subscribe box */
   .url-box {
     display: flex; gap: .5rem; align-items: stretch;
-    background: var(--card); border: 1px solid var(--line);
+    background: var(--surface); border: 1px solid var(--line);
     border-radius: 10px; padding: .6rem .7rem; margin-bottom: .6rem;
   }
   .url-box code {
-    flex: 1; font-size: .82rem; word-break: break-all; align-self: center;
+    flex: 1; min-width: 0; font-size: .8rem; word-break: break-all; align-self: center;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   button.copy {
     flex: none; border: 0; border-radius: 7px; cursor: pointer;
-    background: var(--accent); color: #fff; font-weight: 600;
-    font-size: .8rem; padding: .5rem .85rem; font-family: inherit;
+    background: var(--verde); color: #fff; font-weight: 700;
+    font-size: .8rem; padding: .5rem .9rem; font-family: inherit;
   }
-  button.copy:active { opacity: .8; }
-  .note { color: var(--muted); font-size: .88rem; }
-  a { color: var(--accent); }
-  footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line);
-           color: var(--muted); font-size: .85rem; }
+  button.copy:active { opacity: .85; }
 
-  /* One language at a time; Spanish is the no-JS default. Scoped to main so the
+  /* badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: .3rem;
+    font-size: .63rem; font-weight: 800; letter-spacing: .09em;
+    text-transform: uppercase; padding: .2rem .5rem; border-radius: 4px;
+    white-space: nowrap;
+  }
+  .badge.tbd  { background: color-mix(in srgb, var(--muted) 16%, transparent); color: var(--muted); }
+  .badge.live { background: color-mix(in srgb, var(--live) 18%, transparent); color: var(--live); }
+  .badge.live::before {
+    content: ""; width: .4rem; height: .4rem; border-radius: 50%;
+    background: var(--live); animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .badge.live::before { animation: none; } }
+  .chip {
+    font-size: .63rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); border: 1px solid var(--line); border-radius: 4px;
+    padding: .12rem .4rem; white-space: nowrap;
+  }
+
+  /* ---- boleto (upcoming) ---- */
+  .fixtures { display: flex; flex-direction: column; gap: .7rem; }
+  .boleto {
+    display: grid; grid-template-columns: 4.4rem 1fr;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; overflow: hidden;
+  }
+  .boleto .stub {
+    background: var(--verde); color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: .75rem .3rem; position: relative;
+  }
+  .boleto .stub::after {
+    content: ""; position: absolute; right: -1px; top: 0; bottom: 0; width: 2px;
+    background-image: radial-gradient(circle at 1px 3px, var(--surface) 1.6px, transparent 1.7px);
+    background-size: 2px 8px;
+  }
+  .boleto .dow { font-size: .6rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+  .boleto .day { font-family: var(--font-display); font-size: 1.7rem; font-weight: 800; line-height: 1; }
+  .boleto .mon { font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+  .boleto .body { padding: .75rem .9rem; min-width: 0; }
+  .boleto .comp {
+    font-size: .63rem; font-weight: 700; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .boleto .rival {
+    display: flex; align-items: center; gap: .45rem; flex-wrap: wrap;
+    margin: .15rem 0 .35rem;
+  }
+  .boleto .flag { font-size: 1.25rem; line-height: 1; }
+  .boleto .name {
+    font-family: var(--font-display); font-size: 1.15rem; font-weight: 700;
+    letter-spacing: -.015em;
+  }
+  .boleto .meta {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: .3rem .75rem; font-size: .8rem; color: var(--muted);
+  }
+  .boleto.next { border-color: var(--verde); box-shadow: 0 0 0 1px var(--verde); }
+  .count {
+    grid-column: 1 / -1; display: flex; gap: 1.4rem;
+    border-top: 1px solid var(--line); background: var(--surface-2);
+    padding: .6rem .9rem;
+  }
+  .count div { text-align: center; }
+  .count b {
+    display: block; font-family: var(--font-display); font-size: 1.25rem;
+    font-weight: 800; line-height: 1.1;
+  }
+  .count span {
+    font-size: .57rem; letter-spacing: .11em; text-transform: uppercase; color: var(--muted);
+    font-weight: 700;
+  }
+
+  /* ---- marcador (results) ---- */
+  .results { display: flex; flex-direction: column; gap: .55rem; }
+  .marcador {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .6rem;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 10px; padding: .7rem .8rem;
+  }
+  .marcador .side { display: flex; align-items: center; gap: .4rem; min-width: 0; }
+  .marcador .side.away { justify-content: flex-end; }
+  .marcador .flag { font-size: 1.2rem; line-height: 1; }
+  .marcador .abbr { font-family: var(--font-display); font-weight: 700; font-size: .92rem; }
+  .marcador .mid { text-align: center; min-width: 3.8rem; }
+  .marcador .score {
+    font-family: var(--font-display); font-weight: 800; font-size: 1.25rem;
+    line-height: 1.1; letter-spacing: .02em;
+  }
+  .marcador .sub {
+    font-size: .6rem; color: var(--muted); letter-spacing: .07em;
+    text-transform: uppercase; font-weight: 700;
+  }
+  .marcador .footer {
+    grid-column: 1 / -1; border-top: 1px solid var(--line);
+    margin-top: .15rem; padding-top: .4rem;
+    display: flex; flex-wrap: wrap; gap: .25rem .7rem;
+    font-size: .73rem; color: var(--muted);
+  }
+  .marcador .win  .abbr { color: var(--verde); }
+
+  .state { color: var(--muted); font-size: .9rem; padding: .9rem 0; }
+  .more {
+    font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer;
+    background: transparent; border: 1px solid var(--line); border-radius: 8px;
+    color: var(--muted); padding: .45rem .9rem; margin-top: .6rem; width: 100%;
+  }
+
+  footer.pagefoot {
+    margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: .84rem;
+  }
+
+  /* one language at a time; Spanish is the no-JS default. Scoped to main so the
      rule can never match <html lang="en"> and blank the whole page. */
   main [lang="en"] { display: none; }
   body.lang-en main [lang="en"] { display: block; }
@@ -95,21 +238,29 @@
 <section lang="es">
   <h1>🇲🇽 Calendario de la Selección Mexicana Femenil</h1>
   <p class="lede">
-    Suscríbete una vez y todos los partidos de la selección <strong>mayor femenil</strong>
-    aparecen solos en tu calendario: fecha, rival, competencia y estadio. Cuando termina
-    el partido, el marcador se agrega al título del evento.
+    Todos los partidos de la selección <strong>mayor femenil</strong> en tu calendario:
+    fecha, rival, competencia y estadio. Cuando termina el partido, el marcador se
+    agrega al título del evento.
   </p>
 </section>
-
 <section lang="en">
   <h1>🇲🇽 Mexico Women's National Team Calendar</h1>
   <p class="lede">
-    Subscribe once and every match of the <strong>senior women's</strong> national team
-    shows up in your calendar automatically: date, opponent, competition and venue. Once
-    a match ends, the final score is added to the event title.
+    Every match of the <strong>senior women's</strong> national team in your calendar:
+    date, opponent, competition and venue. Once a match ends, the final score is added
+    to the event title.
   </p>
 </section>
 
+<h2 lang="es">Próximos partidos</h2>
+<h2 lang="en">Upcoming matches</h2>
+<div class="fixtures" id="fixtures">
+  <p class="state" lang="es">Cargando partidos…</p>
+  <p class="state" lang="en">Loading matches…</p>
+</div>
+
+<h2 lang="es">Suscríbete</h2>
+<h2 lang="en">Subscribe</h2>
 <div class="url-box">
   <code id="feed">https://hugomosh.github.io/smf/smf.ics</code>
   <button class="copy" id="copy" type="button" data-copy-es="Copiar" data-copy-en="Copy">Copiar</button>
@@ -118,8 +269,6 @@
 <p class="note" lang="en">Copy that URL, then follow the steps for your app 👇</p>
 
 <section lang="es">
-  <h2>Instrucciones</h2>
-
   <h3>Apple Calendar — iPhone / iPad</h3>
   <ol>
     <li>Abre <strong>Ajustes</strong> → <strong>Apps</strong> → <strong>Calendario</strong>
@@ -179,16 +328,15 @@
   <p>
     <strong>¿Los horarios son de México?</strong> El calendario se publica en UTC y tu
     teléfono lo convierte solo a tu zona horaria, estés en México o en Estados Unidos.
+    Las horas de esta página también salen en tu zona.
   </p>
   <p>
-    <strong>¿Tengo que hacer algo para actualizarlo?</strong> No. Se actualiza cada hora
-    automáticamente.
+    <strong>¿Tengo que hacer algo para actualizarlo?</strong> No. Se actualiza solo
+    varias veces al día, y más seguido mientras hay partido.
   </p>
 </section>
 
 <section lang="en">
-  <h2>Instructions</h2>
-
   <h3>Apple Calendar — iPhone / iPad</h3>
   <ol>
     <li>Open <strong>Settings</strong> → <strong>Apps</strong> → <strong>Calendar</strong>
@@ -245,72 +393,346 @@
   </p>
   <p>
     <strong>What time zone?</strong> The calendar publishes in UTC and your phone
-    converts it to your local time, whether you're in Mexico or the US.
+    converts it to your local time, whether you're in Mexico or the US. Times on this
+    page are in your zone too.
   </p>
   <p>
     <strong>Do I need to do anything to keep it updated?</strong> No. It refreshes
-    hourly, automatically.
+    several times a day on its own, and more often while a match is being played.
   </p>
 </section>
 
-<footer>
+<h2 lang="es">Resultados</h2>
+<h2 lang="en">Results</h2>
+<div class="results" id="results"></div>
+<button class="more" id="more" hidden></button>
+
+<footer class="pagefoot">
   <span lang="es">
     <a href="smf.ics">Descargar .ics</a> ·
+    <a href="fixtures.json">fixtures.json</a> ·
     <a href="https://github.com/hugomosh/smf">Código en GitHub</a><br>
     Datos: ESPN · Hecho por <a href="https://github.com/hugomosh">@hugomosh</a> ·
     Proyecto no oficial, sin relación con la FMF.
   </span>
   <span lang="en">
     <a href="smf.ics">Download .ics</a> ·
-    <a href="https://github.com/hugomosh/smf">Source on GitHub</a><br>
+    <a href="fixtures.json">fixtures.json</a> ·
+    <a href="https://github.com/hugomosh">Source on GitHub</a><br>
     Data: ESPN · Built by <a href="https://github.com/hugomosh">@hugomosh</a> ·
     Unofficial project, not affiliated with the FMF.
   </span>
 </footer>
 
 </main>
-<script>
-  (function () {
-    var body = document.body;
-    var btnEs = document.getElementById('btn-es');
-    var btnEn = document.getElementById('btn-en');
-    var copyBtn = document.getElementById('copy');
 
-    function setLang(lang, remember) {
-      var en = lang === 'en';
-      body.classList.toggle('lang-en', en);
-      document.documentElement.lang = lang;
-      btnEs.setAttribute('aria-pressed', String(!en));
-      btnEn.setAttribute('aria-pressed', String(en));
-      copyBtn.textContent = copyBtn.getAttribute(en ? 'data-copy-en' : 'data-copy-es');
-      if (remember) { try { localStorage.setItem('smf-lang', lang); } catch (e) {} }
+<script>
+(function () {
+  "use strict";
+
+  var MEXICO_ID = "2812";
+  var RESULTS_SHOWN = 5;
+
+  // ESPN serves team names in English. Spanish name + flag + abbreviation for the
+  // sides this calendar actually sees; anything unlisted falls back to the English
+  // name with no flag, which degrades quietly instead of showing a wrong one.
+  var TEAMS = {
+    "Mexico": ["México", "🇲🇽", "MEX"],
+    "Canada": ["Canadá", "🇨🇦", "CAN"],
+    "United States": ["Estados Unidos", "🇺🇸", "USA"],
+    "Haiti": ["Haití", "🇭🇹", "HAI"],
+    "Jamaica": ["Jamaica", "🇯🇲", "JAM"],
+    "Costa Rica": ["Costa Rica", "🇨🇷", "CRC"],
+    "Panama": ["Panamá", "🇵🇦", "PAN"],
+    "Guatemala": ["Guatemala", "🇬🇹", "GUA"],
+    "Honduras": ["Honduras", "🇭🇳", "HON"],
+    "El Salvador": ["El Salvador", "🇸🇻", "SLV"],
+    "Nicaragua": ["Nicaragua", "🇳🇮", "NCA"],
+    "Cuba": ["Cuba", "🇨🇺", "CUB"],
+    "Dominican Republic": ["República Dominicana", "🇩🇴", "DOM"],
+    "Puerto Rico": ["Puerto Rico", "🇵🇷", "PUR"],
+    "Trinidad and Tobago": ["Trinidad y Tobago", "🇹🇹", "TRI"],
+    "Brazil": ["Brasil", "🇧🇷", "BRA"],
+    "Argentina": ["Argentina", "🇦🇷", "ARG"],
+    "Colombia": ["Colombia", "🇨🇴", "COL"],
+    "Chile": ["Chile", "🇨🇱", "CHI"],
+    "Uruguay": ["Uruguay", "🇺🇾", "URU"],
+    "Paraguay": ["Paraguay", "🇵🇾", "PAR"],
+    "Peru": ["Perú", "🇵🇪", "PER"],
+    "Ecuador": ["Ecuador", "🇪🇨", "ECU"],
+    "Venezuela": ["Venezuela", "🇻🇪", "VEN"],
+    "Spain": ["España", "🇪🇸", "ESP"],
+    "Portugal": ["Portugal", "🇵🇹", "POR"],
+    "France": ["Francia", "🇫🇷", "FRA"],
+    "England": ["Inglaterra", "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "ENG"],
+    "Germany": ["Alemania", "🇩🇪", "GER"],
+    "Italy": ["Italia", "🇮🇹", "ITA"],
+    "Netherlands": ["Países Bajos", "🇳🇱", "NED"],
+    "Sweden": ["Suecia", "🇸🇪", "SWE"],
+    "Denmark": ["Dinamarca", "🇩🇰", "DEN"],
+    "Japan": ["Japón", "🇯🇵", "JPN"],
+    "China": ["China", "🇨🇳", "CHN"],
+    "Chinese Taipei": ["Taipéi Chino", "🇹🇼", "TPE"],
+    "South Korea": ["Corea del Sur", "🇰🇷", "KOR"],
+    "Australia": ["Australia", "🇦🇺", "AUS"],
+    "New Zealand": ["Nueva Zelanda", "🇳🇿", "NZL"],
+    "Nigeria": ["Nigeria", "🇳🇬", "NGA"],
+    "Ghana": ["Ghana", "🇬🇭", "GHA"],
+    "Thailand": ["Tailandia", "🇹🇭", "THA"]
+  };
+
+  var COMPS = {
+    "Women's International Friendly": "Partido amistoso",
+    "Concacaf W Championship": "Campeonato W de Concacaf",
+    "Concacaf W Gold Cup": "Copa Oro W de Concacaf",
+    "Concacaf W Qualifiers": "Eliminatoria W de Concacaf",
+    "Pinatar Cup": "Pinatar Cup"
+  };
+  var ROUNDS = {
+    "Final": "Final", "Semifinals": "Semifinal", "Quarterfinals": "Cuartos de final",
+    "Group Stage": "Fase de grupos", "Third Place": "Tercer lugar"
+  };
+
+  var STR = {
+    es: {
+      locale: "es-MX", home: "Casa", away: "Visita", tbd: "Hora por confirmar",
+      live: "En vivo", venueTbd: "Sede por confirmar", days: "días", hours: "horas",
+      mins: "min", secs: "seg", loading: "Cargando partidos…",
+      empty: "No hay partidos programados por ahora. En cuanto se anuncie el siguiente, aparece aquí solo.",
+      failed: "No se pudieron cargar los partidos. El calendario .ics sigue funcionando.",
+      moreOn: "Ver más resultados", moreOff: "Ver menos"
+    },
+    en: {
+      locale: "en-US", home: "Home", away: "Away", tbd: "Time TBD",
+      live: "Live", venueTbd: "Venue TBD", days: "days", hours: "hours",
+      mins: "min", secs: "sec", loading: "Loading matches…",
+      empty: "No matches scheduled right now. The next one shows up here automatically.",
+      failed: "Couldn't load the matches. The .ics calendar still works.",
+      moreOn: "Show more results", moreOff: "Show fewer"
+    }
+  };
+
+  var lang = "es";
+  var matches = [];
+  var loadFailed = false;
+  var expanded = false;
+  var tick = null;
+
+  function t() { return STR[lang]; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function team(name) {
+    var e = TEAMS[name];
+    return { name: lang === "es" && e ? e[0] : name,
+             flag: e ? e[1] : "",
+             abbr: e ? e[2] : String(name || "").slice(0, 3).toUpperCase() };
+  }
+  function comp(m) {
+    var rawC = m.competition || "";
+    var rawR = m.round || "";
+    // ESPN repeats the competition inside round ("2026 Women's International
+    // Friendly"). Compare the raw names, before translating, or the check never
+    // matches once the competition has been rendered in Spanish.
+    if (rawR && rawC && rawR.indexOf(rawC) !== -1) rawR = "";
+    var c = lang === "es" ? (COMPS[rawC] || rawC) : rawC;
+    var r = lang === "es" ? (ROUNDS[rawR] || rawR) : rawR;
+    return [c, r].filter(Boolean).join(" · ");
+  }
+  function parseUTC(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?Z$/.exec(s || "");
+    if (!m) return null;
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)));
+  }
+  function fmt(d, opts) {
+    try { return new Intl.DateTimeFormat(t().locale, opts).format(d); }
+    catch (e) { return d.toISOString().slice(0, 16).replace("T", " "); }
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function stripDot(s) { return s.replace(/\.$/, ""); }
+
+  function sideOf(m) {
+    var mexHome = m.home && m.home.id === MEXICO_ID;
+    return { mex: mexHome ? m.home : m.away, opp: mexHome ? m.away : m.home, mexHome: mexHome };
+  }
+
+  function boleto(m, isNext) {
+    var d = parseUTC(m.date_utc);
+    if (!d) return "";
+    var s = sideOf(m);
+    var o = team(s.opp.name);
+    var timed = m.time_valid !== false;
+    var live = m.state === "in";
+    var bits = [];
+    bits.push('<article class="boleto' + (isNext ? " next" : "") + '">');
+    bits.push('<div class="stub">' +
+      '<div class="dow">' + esc(stripDot(cap(fmt(d, { weekday: "short" })))) + "</div>" +
+      '<div class="day tnum">' + esc(fmt(d, { day: "numeric" })) + "</div>" +
+      '<div class="mon">' + esc(stripDot(cap(fmt(d, { month: "short" })))) + "</div></div>");
+    bits.push('<div class="body">');
+    if (comp(m)) bits.push('<div class="comp">' + esc(comp(m)) + "</div>");
+    bits.push('<div class="rival">' +
+      (o.flag ? '<span class="flag">' + o.flag + "</span>" : "") +
+      '<span class="name">' + esc(o.name) + "</span>" +
+      '<span class="chip">' + esc(s.mexHome ? t().home : t().away) + "</span>" +
+      (live ? '<span class="badge live">' + esc(t().live) + "</span>" : "") +
+      "</div>");
+    var meta = [];
+    meta.push(timed
+      ? '<span class="tnum">' + esc(fmt(d, { hour: "numeric", minute: "2-digit" })) + "</span>"
+      : '<span class="badge tbd">' + esc(t().tbd) + "</span>");
+    meta.push("<span>" + esc(m.venue || t().venueTbd) + "</span>");
+    if (m.broadcast) meta.push("<span>" + esc(m.broadcast) + "</span>");
+    bits.push('<div class="meta">' + meta.join("") + "</div></div>");
+    if (isNext && timed) bits.push('<div class="count" data-kick="' + d.getTime() + '"></div>');
+    bits.push("</article>");
+    return bits.join("");
+  }
+
+  function marcador(m) {
+    var d = parseUTC(m.date_utc);
+    if (!d) return "";
+    var h = team(m.home.name), a = team(m.away.name);
+    var hs = m.home.score, as = m.away.score;
+    var hw = hs != null && as != null && +hs > +as;
+    var aw = hs != null && as != null && +as > +hs;
+    var foot = [];
+    if (comp(m)) foot.push("<span>" + esc(comp(m)) + "</span>");
+    foot.push("<span>" + esc(fmt(d, { day: "numeric", month: "short", year: "numeric" })) + "</span>");
+    if (m.venue) foot.push("<span>" + esc(m.venue) + "</span>");
+    return '<article class="marcador">' +
+      '<div class="side' + (hw ? " win" : "") + '">' +
+        (h.flag ? '<span class="flag">' + h.flag + "</span>" : "") +
+        '<span class="abbr">' + esc(h.abbr) + "</span></div>" +
+      '<div class="mid"><div class="score tnum">' + esc(hs) + "–" + esc(as) + "</div>" +
+        '<div class="sub">' + esc(m.status_detail || "FT") + "</div></div>" +
+      '<div class="side away' + (aw ? " win" : "") + '">' +
+        '<span class="abbr">' + esc(a.abbr) + "</span>" +
+        (a.flag ? '<span class="flag">' + a.flag + "</span>" : "") + "</div>" +
+      '<div class="footer">' + foot.join("") + "</div></article>";
+  }
+
+  function renderCountdown() {
+    var el = document.querySelector(".count[data-kick]");
+    if (!el) return;
+    var diff = Math.max(0, +el.dataset.kick - Date.now());
+    var d = Math.floor(diff / 864e5),
+        h = Math.floor(diff / 36e5) % 24,
+        mi = Math.floor(diff / 6e4) % 60,
+        se = Math.floor(diff / 1e3) % 60;
+    var cells = d > 0
+      ? [[d, t().days], [h, t().hours], [mi, t().mins]]
+      : [[h, t().hours], [mi, t().mins], [se, t().secs]];
+    el.innerHTML = cells.map(function (c) {
+      return "<div><b class=\"tnum\">" + c[0] + "</b><span>" + esc(c[1]) + "</span></div>";
+    }).join("");
+  }
+
+  function render() {
+    var now = Date.now();
+    var fx = document.getElementById("fixtures");
+    var rs = document.getElementById("results");
+    var more = document.getElementById("more");
+
+    if (loadFailed) {
+      fx.innerHTML = '<p class="state">' + esc(t().failed) + "</p>";
+      rs.innerHTML = "";
+      more.hidden = true;
+      return;
+    }
+    if (!matches.length) {
+      fx.innerHTML = '<p class="state">' + esc(t().loading) + "</p>";
+      return;
     }
 
-    var saved = null;
-    try { saved = localStorage.getItem('smf-lang'); } catch (e) {}
-    setLang(saved || ((navigator.language || 'es').slice(0, 2) === 'en' ? 'en' : 'es'), false);
+    // "Upcoming" keeps a live match on the list until it is actually final.
+    var upcoming = matches.filter(function (m) {
+      var d = parseUTC(m.date_utc);
+      return d && m.state !== "post" && (+d + 3.5 * 36e5) > now;
+    }).sort(function (x, y) { return parseUTC(x.date_utc) - parseUTC(y.date_utc); });
 
-    btnEs.addEventListener('click', function () { setLang('es', true); });
-    btnEn.addEventListener('click', function () { setLang('en', true); });
+    var played = matches.filter(function (m) {
+      return m.state === "post" && m.home && m.away &&
+             m.home.score != null && m.away.score != null;
+    }).sort(function (x, y) { return parseUTC(y.date_utc) - parseUTC(x.date_utc); });
 
-    copyBtn.addEventListener('click', async function () {
-      var url = document.getElementById('feed').textContent.trim();
-      var isEn = body.classList.contains('lang-en');
-      try {
-        await navigator.clipboard.writeText(url);
-        this.textContent = isEn ? 'Copied!' : '¡Copiado!';
-      } catch (e) {
-        var r = document.createRange();
-        r.selectNode(document.getElementById('feed'));
-        window.getSelection().removeAllRanges();
-        window.getSelection().addRange(r);
-        this.textContent = isEn ? 'Select & copy' : 'Copia esto';
-      }
+    fx.innerHTML = upcoming.length
+      ? upcoming.map(function (m, i) { return boleto(m, i === 0); }).join("")
+      : '<p class="state">' + esc(t().empty) + "</p>";
+
+    var shown = expanded ? played : played.slice(0, RESULTS_SHOWN);
+    rs.innerHTML = shown.map(marcador).join("");
+    more.hidden = played.length <= RESULTS_SHOWN;
+    more.textContent = expanded ? t().moreOff : t().moreOn;
+
+    renderCountdown();
+    if (tick) clearInterval(tick);
+    if (document.querySelector(".count[data-kick]")) tick = setInterval(renderCountdown, 1000);
+  }
+
+  function setLang(next, remember) {
+    lang = next;
+    var en = lang === "en";
+    document.body.classList.toggle("lang-en", en);
+    document.documentElement.lang = lang;
+    document.getElementById("btn-es").setAttribute("aria-pressed", String(!en));
+    document.getElementById("btn-en").setAttribute("aria-pressed", String(en));
+    var c = document.getElementById("copy");
+    c.textContent = c.getAttribute(en ? "data-copy-en" : "data-copy-es");
+    if (remember) { try { localStorage.setItem("smf-lang", lang); } catch (e) {} }
+    render();
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem("smf-lang"); } catch (e) {}
+  setLang(saved || ((navigator.language || "es").slice(0, 2) === "en" ? "en" : "es"), false);
+
+  document.getElementById("btn-es").addEventListener("click", function () { setLang("es", true); });
+  document.getElementById("btn-en").addEventListener("click", function () { setLang("en", true); });
+  document.getElementById("more").addEventListener("click", function () {
+    expanded = !expanded;
+    render();
+  });
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var btn = this;
+    var url = document.getElementById("feed").textContent.trim();
+    var en = lang === "en";
+    function restore() {
       setTimeout(function () {
-        copyBtn.textContent = copyBtn.getAttribute(isEn ? 'data-copy-en' : 'data-copy-es');
+        btn.textContent = btn.getAttribute(lang === "en" ? "data-copy-en" : "data-copy-es");
       }, 2000);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        btn.textContent = en ? "Copied!" : "¡Copiado!";
+        restore();
+      }, function () {
+        btn.textContent = en ? "Select & copy" : "Copia esto";
+        restore();
+      });
+    } else {
+      btn.textContent = en ? "Select & copy" : "Copia esto";
+      restore();
+    }
+  });
+
+  fetch("fixtures.json", { cache: "no-cache" })
+    .then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
+    .then(function (data) {
+      matches = (data && data.matches) || [];
+      render();
+    })
+    .catch(function () {
+      loadFailed = true;
+      render();
     });
-  })();
+})();
 </script>
 </body>
 </html>
