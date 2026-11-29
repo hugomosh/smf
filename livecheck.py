@@ -93,10 +93,11 @@ try:
          f"--user-agent={APPLE}", "--lang=es-MX",
          "--virtual-time-budget=12000", "--dump-dom", BASE],
         capture_output=True, text=True, timeout=120).stdout
-    def section(id_):
-        m = re.search(r'id="%s".*?</div>' % id_, dom, re.S)
+    def section(id_, stop):
+        # the rendered cards contain nested <div>s, so stop at the next landmark
+        m = re.search(r'id="%s".*?(?=%s)' % (id_, stop), dom, re.S)
         return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(0) if m else "")).strip()
-    up, res = section("fixtures"), section("results")
+    up, res = section("fixtures", "<h2"), section("results", "<button")
     print(f"  upcoming: {up[:170]}")
     print(f"  results : {res[:170]}")
     webcal_hidden = re.search(r'id="webcal"[^>]*\shidden', dom)
