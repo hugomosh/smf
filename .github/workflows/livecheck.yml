@@ -1,0 +1,13 @@
+name: livecheck
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/mexico-womens-ics-feed-upbuqo]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 livecheck.py
