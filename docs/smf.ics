@@ -362,4 +362,16 @@ LOCATION:Texas Health Mansfield Stadium\, Mansfield\, USA
 DESCRIPTION:Concacaf W Championship · Quarterfinals · TV: Paramount+
 STATUS:CONFIRMED
 END:VEVENT
+BEGIN:VEVENT
+UID:espn-401917925@smf.hugomosh.dev
+SEQUENCE:0
+DTSTAMP:20261129T050753Z
+LAST-MODIFIED:20261129T050753Z
+DTSTART:20261201T220000Z
+DTEND:20261202T000000Z
+SUMMARY:🇲🇽 México vs Canada
+LOCATION:Texas Health Mansfield Stadium\, Mansfield\, USA
+DESCRIPTION:Concacaf W Championship · Semifinals · TV: Paramount+
+STATUS:CONFIRMED
+END:VEVENT
 END:VCALENDAR

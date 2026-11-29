@@ -756,6 +756,33 @@
    "seq": 5,
    "fingerprint": "c930a3687418be39",
    "last_modified_utc": "2026-11-29T05:06:27Z"
+  },
+  {
+   "id": "espn-401917925",
+   "source": "espn",
+   "date_utc": "2026-12-01T22:00Z",
+   "time_valid": true,
+   "state": "pre",
+   "status": "STATUS_SCHEDULED",
+   "status_detail": "12/1 - 5:00 PM EST",
+   "home": {
+    "id": "2753",
+    "name": "Canada",
+    "score": null
+   },
+   "away": {
+    "id": "2812",
+    "name": "Mexico",
+    "score": null
+   },
+   "competition": "Concacaf W Championship",
+   "round": "Semifinals",
+   "venue": "Texas Health Mansfield Stadium",
+   "venue_city": "Mansfield, USA",
+   "broadcast": "Paramount+",
+   "seq": 0,
+   "fingerprint": "4a96da05bbaaac46",
+   "last_modified_utc": "2026-11-29T05:07:53Z"
   }
  ]
 }
