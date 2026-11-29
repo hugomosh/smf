@@ -7,8 +7,6 @@ on:
     # below covers the case where cadence actually matters.
     - cron: "*/15 * * * *"
   workflow_dispatch:
-  push:  # TEMP: verify on branch before merge
-    branches: [claude/mexico-womens-ics-feed-upbuqo]
 
 permissions:
   contents: write
