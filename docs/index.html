@@ -110,6 +110,16 @@
     font-weight: 700; font-size: .88rem; text-decoration: none;
   }
   .btn-alt:active { background: color-mix(in srgb, var(--verde) 10%, transparent); }
+  .btn-sub {
+    display: flex; align-items: center; justify-content: center; gap: .5rem;
+    width: 100%; margin-bottom: .55rem; padding: .8rem 1rem;
+    border-radius: 10px; background: var(--verde); color: #fff;
+    font-family: var(--font-display); font-weight: 700; font-size: 1rem;
+    text-decoration: none;
+  }
+  .btn-sub:active { opacity: .85; }
+  /* .btn-sub/.btn-alt set display, which would otherwise beat the UA [hidden] rule */
+  [hidden] { display: none !important; }
 
   /* collapsible blocks */
   details.disc {
@@ -289,6 +299,18 @@
 
 <h2 lang="es">Suscríbete</h2>
 <h2 lang="en">Subscribe</h2>
+<a class="btn-sub" id="webcal" href="webcal://hugomosh.github.io/smf/smf.ics" hidden>
+  <span aria-hidden="true">📅</span>
+  <span lang="es">Suscribirme en Calendario</span>
+  <span lang="en">Subscribe in Calendar</span>
+</a>
+<p class="note" id="webcal-note" hidden>
+  <span lang="es">Un toque: abre la app Calendario y te pregunta si quieres suscribirte.
+    Si no pasa nada, usa la liga de abajo.</span>
+  <span lang="en">One tap: opens the Calendar app and asks whether to subscribe.
+    If nothing happens, use the URL below.</span>
+</p>
+
 <div class="url-box">
   <code id="feed">https://hugomosh.github.io/smf/smf.ics</code>
   <button class="copy" id="copy" type="button" data-copy-es="Copiar" data-copy-en="Copy">Copiar</button>
@@ -745,6 +767,25 @@
   var saved = null;
   try { saved = localStorage.getItem("smf-lang"); } catch (e) {}
   setLang(saved || ((navigator.language || "es").slice(0, 2) === "en" ? "en" : "es"), false);
+
+  // webcal:// opens the Calendar app directly, which beats pasting a URL — but
+  // only on platforms that register the scheme. Apple does (iOS, iPadOS, macOS);
+  // Android and Chrome OS generally don't, and a button that silently does
+  // nothing is worse than no button, so it is shown only where it works. The
+  // URL and the instructions stay visible for everyone, this one included.
+  (function appleSubscribe() {
+    var ua = navigator.userAgent || "";
+    // iPadOS reports itself as Macintosh, which is fine here: both subscribe.
+    if (!/iPhone|iPad|iPod|Macintosh|Mac OS X/.test(ua)) return;
+    var btn = document.getElementById("webcal");
+    btn.hidden = false;
+    document.getElementById("webcal-note").hidden = false;
+    btn.addEventListener("click", function () {
+      // No way to tell whether the handler fired, so just surface the fallback.
+      var howto = document.querySelector('details.disc[data-key="howto"]');
+      if (howto && !howto.open) setTimeout(function () { howto.open = true; }, 1200);
+    });
+  })();
 
   // The explainer blocks are open in the markup, so a first-time visitor (and
   // anyone without JS or localStorage) gets the instructions without hunting for
