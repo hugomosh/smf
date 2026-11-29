@@ -199,6 +199,17 @@ def collect_from_feeds():
     ok_any = False
     for url in (RESULTS_URL, UPCOMING_URL):  # upcoming last: fresher for 'pre' games
         data = fetch_json(url)
+        if data is not None and url is UPCOMING_URL and not data.get("events"):
+            # Observed 2026-11-29: the upcoming feed intermittently answers 200
+            # with an empty event list while a fixture is definitely scheduled
+            # (semifinal present at 04:56, gone at 05:06, back later). An empty
+            # list is also legitimate between tournaments, so retry exactly once
+            # rather than treating it as an outage.
+            print("upcoming feed returned 0 events; retrying once")
+            time.sleep(2)
+            retry = fetch_json(url, retries=1)
+            if retry is not None and retry.get("events"):
+                data = retry
         if data is None:
             continue
         ok_any = True
