@@ -7,6 +7,8 @@ on:
     # below covers the case where cadence actually matters.
     - cron: "*/15 * * * *"
   workflow_dispatch:
+  push:  # TEMP: kick a run now, mid-match
+    branches: [main]
 
 permissions:
   contents: write
@@ -21,7 +23,8 @@ env:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Long enough to sit through a match that goes to extra time and penalties.
+    timeout-minutes: 215
     steps:
       - uses: actions/checkout@v4
 
@@ -37,12 +40,18 @@ jobs:
         run: |
           # fetch.py writes "true" to $SMF_LIVE_FLAG when a match is in play or
           # about to kick off. Rather than wait for the next (throttled)
-          # trigger, this run stays alive and re-polls every 3 minutes until the
-          # match reaches a final state or the window closes. Costs nothing on
-          # the ~99% of runs with no match in flight: the loop never entered.
-          end=$(( SECONDS + 1800 ))
+          # trigger, this run stays alive and re-polls until the match reaches a
+          # final state. Costs nothing on the ~99% of runs with no match in
+          # flight: the loop is never entered.
+          #
+          # The window has to outlast the match, not the poll. At 30 min it
+          # expired at the 72nd minute of Canada-Mexico on 2026-12-01 and froze
+          # the score there until the next scheduled run, which GitHub's
+          # throttle did not deliver for hours. 90 minutes plus halftime and
+          # stoppage is ~2 h; extra time and penalties reach ~3 h.
+          end=$(( SECONDS + 11400 ))
           while [ "$(cat "$SMF_LIVE_FLAG" 2>/dev/null)" = "true" ] && [ "$SECONDS" -lt "$end" ]; do
-            sleep 180
+            sleep 120
             python3 fetch.py
             python3 ics.py
             ./scripts/commit-if-changed.sh || echo "commit failed; retrying next poll"
