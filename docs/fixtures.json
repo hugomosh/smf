@@ -762,9 +762,9 @@
    "source": "espn",
    "date_utc": "2026-12-01T22:00Z",
    "time_valid": true,
-   "state": "in",
-   "status": "STATUS_IN_PROGRESS",
-   "status_detail": "90'+4'",
+   "state": "post",
+   "status": "STATUS_FULL_TIME",
+   "status_detail": "FT",
    "home": {
     "id": "2753",
     "name": "Canada",
@@ -780,9 +780,9 @@
    "venue": "Texas Health Mansfield Stadium",
    "venue_city": "Mansfield, USA",
    "broadcast": "Paramount+",
-   "seq": 21,
-   "fingerprint": "d1f6fe5d022bf4ac",
-   "last_modified_utc": "2026-12-01T23:51:40Z"
+   "seq": 23,
+   "fingerprint": "e57d50d09e5cc7e0",
+   "last_modified_utc": "2026-12-01T23:53:43Z"
   }
  ]
 }
