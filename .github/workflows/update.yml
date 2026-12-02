@@ -17,12 +17,13 @@ concurrency:
 
 env:
   SMF_LIVE_FLAG: ${{ github.workspace }}/.live-flag
+  SMF_NEXT_FLAG: ${{ github.workspace }}/.next-flag
 
 jobs:
   update:
     runs-on: ubuntu-latest
     # Long enough to sit through a match that goes to extra time and penalties.
-    timeout-minutes: 215
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
 
@@ -55,3 +56,62 @@ jobs:
             ./scripts/commit-if-changed.sh || echo "commit failed; retrying next poll"
           done
           echo "watch loop finished (live=$(cat "$SMF_LIVE_FLAG" 2>/dev/null))"
+
+      - name: Hand off to the next run near kickoff
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
+        run: |
+          # The watch loop only helps once a run exists, and GitHub's throttle
+          # decides that. On 2026-12-01 nothing ran between 04:15 and 22:58, so
+          # the first hour of a 22:00 kickoff went uncovered.
+          #
+          # workflow_dispatch is NOT throttled, so with a token that can call
+          # it, a run approaching a kickoff hands off to the next one and the
+          # chain carries coverage to the match. Each link sleeps at most
+          # MAXSLEEP, so a link that dies costs that much and no more.
+          #
+          # Without the secret this step does nothing and the cron behaves as
+          # before — the repo stays usable by anyone who clones it.
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "no DISPATCH_PAT secret; coverage is whatever the cron delivers"
+            exit 0
+          fi
+
+          WINDOW=21600   # start chaining 6 h before kickoff
+          LEAD=600       # aim for a run alive 10 min before kickoff
+          MAXSLEEP=2700  # 45 min per link
+          MINSLEEP=300   # never dispatch faster than this, so a bug cannot spin
+
+          hand_off() {
+            echo "dispatching the next run"
+            gh api -X POST \
+              "repos/${GITHUB_REPOSITORY}/actions/workflows/update.yml/dispatches" \
+              -f ref=main
+          }
+
+          live=$(cat "$SMF_LIVE_FLAG" 2>/dev/null || echo false)
+          if [ "$live" = "true" ]; then
+            # The watch loop hit its cap with the match still going.
+            echo "still live at the end of the watch window; handing off"
+            sleep "$MINSLEEP"
+            hand_off
+            exit 0
+          fi
+
+          secs=$(cat "$SMF_NEXT_FLAG" 2>/dev/null || echo none)
+          case "$secs" in
+            ''|none|*[!0-9]*)
+              echo "no upcoming kickoff with a confirmed time; cron is enough"
+              exit 0 ;;
+          esac
+          if [ "$secs" -gt "$WINDOW" ]; then
+            echo "next kickoff in ${secs}s, outside the ${WINDOW}s chain window"
+            exit 0
+          fi
+
+          wait=$(( secs - LEAD ))
+          [ "$wait" -gt "$MAXSLEEP" ] && wait=$MAXSLEEP
+          [ "$wait" -lt "$MINSLEEP" ] && wait=$MINSLEEP
+          echo "kickoff in ${secs}s; holding ${wait}s then handing off"
+          sleep "$wait"
+          hand_off

@@ -296,6 +296,25 @@ def backfill(merged, now):
     return changed
 
 
+def seconds_to_next_kickoff(merged, now):
+    """Seconds until the next match that has not finished, or None.
+
+    Drives the workflow's hand-off chain: a scheduled run that happens to land
+    hours before kickoff uses this to keep a run alive up to the match, instead
+    of exiting and leaving the next one to GitHub's throttle.
+    """
+    upcoming = []
+    for m in merged.values():
+        if m.get("state") == "post" or not m.get("time_valid", True):
+            continue
+        kickoff = parse_utc(m.get("date_utc", ""))
+        if kickoff and kickoff > now:
+            upcoming.append(kickoff)
+    if not upcoming:
+        return None
+    return int((min(upcoming) - now).total_seconds())
+
+
 def live_now(merged, now):
     """Matches currently in play, or about to be — drives the workflow watch loop."""
     live = []
@@ -340,6 +359,12 @@ def main():
     flag_path = os.environ.get("SMF_LIVE_FLAG")
     if flag_path:
         Path(flag_path).write_text("true" if live else "false")
+
+    nxt = seconds_to_next_kickoff(merged, now)
+    print(f"NEXT KICKOFF: {'none' if nxt is None else str(nxt) + 's'}")
+    next_path = os.environ.get("SMF_NEXT_FLAG")
+    if next_path:
+        Path(next_path).write_text("none" if nxt is None else str(nxt))
     return 0
 
 

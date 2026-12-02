@@ -150,6 +150,26 @@ Python 3 stdlib only, nothing to install.
 
 ## Known gotchas
 
+### Covering kickoff (optional PAT)
+
+The watch loop only helps once a run exists, and the throttle decides that. On
+2026-12-01 nothing ran between 04:15 and 22:58, so the first hour of a 22:00
+kickoff was uncovered.
+
+`workflow_dispatch` is not throttled. With a fine-grained PAT in the repo
+secret `DISPATCH_PAT` (same repo, **Contents: read**, **Actions: read and
+write**), a run that lands within 6 h of a kickoff holds up to 45 min, then
+dispatches its successor; the chain carries coverage to the match, where the
+watch loop takes over. A run that reaches the end of the watch window with the
+match still live hands off the same way.
+
+Without the secret the step is a no-op and the cron behaves exactly as before,
+so a clone of this repo works unchanged. The same token also fixes the
+auto-disable below, since PAT-authored commits count as repo activity.
+
+Chain guards: it only engages inside the 6 h window, never sleeps less than
+5 min before dispatching, and a dead link costs at most one 45 min hold.
+
 - **Scheduled workflows auto-disable after 60 days without repo activity**,
   and commits by `github-actions[bot]` don't reset that timer. Workaround
   when it becomes a problem: create a fine-grained PAT (contents: write),
