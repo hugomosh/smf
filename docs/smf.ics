@@ -374,4 +374,16 @@ LOCATION:Texas Health Mansfield Stadium\, Mansfield\, USA
 DESCRIPTION:Concacaf W Championship · Semifinals · TV: Paramount+
 STATUS:CONFIRMED
 END:VEVENT
+BEGIN:VEVENT
+UID:espn-401917923@smf.hugomosh.dev
+SEQUENCE:0
+DTSTAMP:20261202T180747Z
+LAST-MODIFIED:20261202T180747Z
+DTSTART:20261205T200000Z
+DTEND:20261205T220000Z
+SUMMARY:🇲🇽 México vs 🇺🇸 United States
+LOCATION:Shell Energy Stadium\, Houston\, Texas\, USA
+DESCRIPTION:Concacaf W Championship · 3rd-Place Match · TV: Paramount+
+STATUS:CONFIRMED
+END:VEVENT
 END:VCALENDAR

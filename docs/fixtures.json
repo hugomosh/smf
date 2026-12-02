@@ -783,6 +783,33 @@
    "seq": 23,
    "fingerprint": "e57d50d09e5cc7e0",
    "last_modified_utc": "2026-12-01T23:53:43Z"
+  },
+  {
+   "id": "espn-401917923",
+   "source": "espn",
+   "date_utc": "2026-12-05T20:00Z",
+   "time_valid": true,
+   "state": "pre",
+   "status": "STATUS_SCHEDULED",
+   "status_detail": "12/5 - 3:00 PM EST",
+   "home": {
+    "id": "2765",
+    "name": "United States",
+    "score": null
+   },
+   "away": {
+    "id": "2812",
+    "name": "Mexico",
+    "score": null
+   },
+   "competition": "Concacaf W Championship",
+   "round": "3rd-Place Match",
+   "venue": "Shell Energy Stadium",
+   "venue_city": "Houston, Texas, USA",
+   "broadcast": "Paramount+",
+   "seq": 0,
+   "fingerprint": "c6c86d307b0fb087",
+   "last_modified_utc": "2026-12-02T18:07:47Z"
   }
  ]
 }
