@@ -791,7 +791,7 @@
    "time_valid": true,
    "state": "in",
    "status": "STATUS_IN_PROGRESS",
-   "status_detail": "90'",
+   "status_detail": "90'+2'",
    "home": {
     "id": "2765",
     "name": "United States",
@@ -807,9 +807,9 @@
    "venue": "Shell Energy Stadium",
    "venue_city": "Houston, Texas, USA",
    "broadcast": "Paramount+",
-   "seq": 31,
-   "fingerprint": "07ee82f98a739222",
-   "last_modified_utc": "2026-12-05T21:50:00Z"
+   "seq": 33,
+   "fingerprint": "b90ef14b31cd02e0",
+   "last_modified_utc": "2026-12-05T21:52:02Z"
   }
  ]
 }
