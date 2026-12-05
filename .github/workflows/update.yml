@@ -7,6 +7,8 @@ on:
     # below covers the case where cadence actually matters.
     - cron: "*/15 * * * *"
   workflow_dispatch:
+  push:  # TEMP: start a run now, match is live
+    branches: [main]
 
 permissions:
   contents: write
